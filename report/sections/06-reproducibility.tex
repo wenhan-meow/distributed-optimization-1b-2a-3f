@@ -9,6 +9,24 @@
 \end{itemize}
 每个目录都包含算法实现、实验配置、入口脚本和数值测试。统一依赖见根目录的 \path{requirements.txt}，实验结果的 CSV 与生成图的脚本分别放在 \path{results/} 和 \path{report/figures/}。
 
+三套算法代码由本人编写，没有直接复制第三方实验仓库。算法公式、数据和数值组件的来源如下。
+
+\begin{table}[htbp]
+\centering
+\caption{代码参照与外部组件}
+\label{tab:code-sources}
+\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+题目 & 算法参照 & 数据与数值组件 \\
+\midrule
+1b & Bottou \cite{bottou2010large}；Zinkevich 等 \cite{zinkevich2010parallel}；Stich \cite{stich2019local} & a9a（LIBSVM）；SciPy 的 L-BFGS-B 求参考解 \\
+2a & Boyd 等 \cite{boyd2011distributed}；Parikh 和 Boyd \cite{parikh2014proximal}；Eckstein 和 Bertsekas \cite{eckstein1992douglas} & Communities and Crime（UCI）；参考解用本仓库的坐标下降；局部 Lasso 用本仓库的循环坐标下降 \\
+3f & Pereira 和 Pinto \cite{pereira1991multi}；Shapiro \cite{shapiro2011analysis} & 6 阶段库存实例；阶段 LP 和场景树 LP 用 SciPy 的 HiGHS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 从仓库根目录安装依赖：
 
 \begin{verbatim}
