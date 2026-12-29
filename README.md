@@ -31,9 +31,7 @@
 ├── requirements.txt
 ├── report/
 │   ├── main.tex                # 单文件报告源码：正文、图、参考文献均内嵌
-│   ├── main.pdf                # 最终报告
-│   ├── README.md               # 报告编译说明
-│   └── build.ps1               # 一键编译脚本
+│   └── main.pdf                # 最终报告
 ├── problems/
 │   ├── 1b_stochastic_gradient/
 │   ├── 2a_augmented_lagrangian/
