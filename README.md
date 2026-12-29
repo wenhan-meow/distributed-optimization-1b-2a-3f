@@ -16,7 +16,7 @@
 
 ## 最终交付
 
-- 一份简洁的算法说明：`report/main.pdf`（LaTeX 源码在 `report/`）。
+- 一份简洁的算法说明：`report/report.pdf`（LaTeX 源码在 `report/`）。
 - 三套可独立运行的代码：
   - `problems/1b_stochastic_gradient/`
   - `problems/2a_augmented_lagrangian/`
@@ -30,8 +30,8 @@
 ├── README.md
 ├── requirements.txt
 ├── report/
-│   ├── main.tex                # 单文件报告源码：正文、图、参考文献均内嵌
-│   └── main.pdf                # 最终报告
+│   ├── report.tex              # 单文件报告源码：正文、图、参考文献均内嵌
+│   └── report.pdf              # 最终报告
 ├── problems/
 │   ├── 1b_stochastic_gradient/
 │   ├── 2a_augmented_lagrangian/
