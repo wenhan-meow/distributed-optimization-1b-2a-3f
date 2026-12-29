@@ -22,7 +22,6 @@
   - `problems/2a_augmented_lagrangian/`
   - `problems/3f_multistage_sddp/`
 - 完整实验配置、结果数据、矢量图与运行说明。
-- 当前项目的 GitHub 仓库链接（发布阶段填写在本文件与报告首页）。
 - 课程要求对照表：`docs/requirements.md`；分阶段计划：`docs/plan.md`。
 
 ## 仓库结构
@@ -38,13 +37,14 @@
 │   ├── main.tex                # 最终 PDF 的 LaTeX 入口
 │   ├── sections/               # 分章节正文
 │   ├── figures/                # 矢量图（PDF）
-│   └── references.bib          # 参考文献（后续加入）
+│   └── references.bib          # 参考文献
 ├── problems/
-│   ├── 1b_stochastic_gradient/
+│   ├── 1b_stochastic_gradient/ # 已实现
 │   ├── 2a_augmented_lagrangian/
 │   └── 3f_multistage_sddp/
-├── results/                    # 可提交的小体积 CSV 与图片
-└── scripts/                    # 跨题目的构建、汇总脚本
+├── data/                       # 数据下载说明；原始数据不入库
+├── results/                    # CSV、参考值与图
+└── scripts/                    # 跨题目的构建脚本
 ```
 
 早期草稿只保留在本地 `archive/`，不进入最终仓库。
@@ -55,10 +55,12 @@
 
 - [x] 课程要求与三个选题确认
 - [x] 多阶段计划与仓库结构
-- [ ] 1b 实现与实验
+- [x] 1b 实现、实验与报告小节
 - [ ] 2a 实现与实验
 - [ ] 3f 实现与实验
 - [ ] 统一图表与报告正文
 - [ ] PDF 编译、要求自查与 GitHub 发布
 
-> 本仓库在实现完成前只展示骨架，不包含虚构的实验结果。所有数字、图表和结论都将由本仓库中的代码生成并可复现。
+1b 目前已有 3 个种子的完整结果、3 张矢量图、数值测试和报告内容。关键结论：`H=16` 把通信轮数从 1690 降到 110，模型通信量降为约 1/15，达标时间中位数从 2.47 s 降到 1.07 s；本地漂移从 `1.7e-6` 增到 `2.0e-5`。固定每轮 1024 样本时，`P=2` 约快 1.53 倍，`P=4` 因进程间通信和调度开销不再变快。这些结论及边界都写在报告第 5.2 节与 `problems/1b_stochastic_gradient/README.md`。
+
+> 所有数字、图表和结论都由本仓库中的脚本生成；尚未完成的 2a/3f 不会以占位结果出现在报告中。

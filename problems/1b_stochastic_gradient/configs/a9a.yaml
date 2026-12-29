@@ -1,0 +1,57 @@
+data:
+  name: a9a
+  n_samples: 32560
+  root: data/raw
+  download: true
+
+model:
+  regularization: 0.001
+
+reference:
+  path: results/1b_stochastic_gradient/reference.json
+
+training:
+  batch_mode: global
+  batch_size: 1024          # total samples per communication round
+  max_epochs: 100           # sample budget: 100 passes over the training split
+  lr0: 0.5
+  lr_t0: 100
+  target_gap: 0.001         # F(w) - F* <= 1e-3
+  eval_every: 10            # full-data checks, one per ten communication rounds
+  execution: process
+  partition: random
+  partition_seed: 2026
+  seeds: [12345, 12346, 12347]
+
+runs:
+  # H sweep at fixed P=4 and fixed total batch 1024.
+  - name: h1_p4_random
+    workers: 4
+    local_steps: 1
+    partition: random
+  - name: h4_p4_random
+    workers: 4
+    local_steps: 4
+    partition: random
+  - name: h16_p4_random
+    workers: 4
+    local_steps: 16
+    partition: random
+
+  # P sweep at fixed H=4 and fixed total batch 1024 (strong scaling).
+  - name: h4_p1_random
+    workers: 1
+    local_steps: 4
+    partition: random
+  - name: h4_p2_random
+    workers: 2
+    local_steps: 4
+    partition: random
+  - name: h4_p4_skew
+    workers: 4
+    local_steps: 4
+    partition: label_skew
+
+outputs:
+  summary: results/1b_stochastic_gradient/summary.csv
+  traces: results/1b_stochastic_gradient/traces.csv
