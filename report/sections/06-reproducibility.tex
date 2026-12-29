@@ -1,7 +1,6 @@
 \section{代码与复现}
 \label{sec:repro}
 
-% TODO: 填入实际运行命令和最小复现实验。
 仓库按“一个题目一个目录”组织，三个目录并列如下：
 \begin{itemize}
   \item \path{problems/1b_stochastic_gradient}
@@ -16,9 +15,10 @@
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install -r requirements.txt
+python -m pytest -q
 \end{verbatim}
 
-各题目的具体运行命令见对应目录的 \texttt{README.md}。报告中的图可以从保存的 CSV 重新生成，不需要重新训练或重新求解；计时实验则提供固定种子和重复次数的配置。
+当前测试共 36 项（1b、2a 各 14 项，3f 8 项），已在干净克隆中验证通过。各题目的具体运行命令见对应目录的 \texttt{README.md}。报告中的图可以从保存的 CSV 重新生成，不需要重新训练或重新求解；计时实验则提供固定种子和重复次数的配置。3f 的 6 阶段、729 条路径实例可以用 \path{problems/3f_multistage_sddp} 的脚本重跑；1b 和 2a 的公开数据下载方式见 \path{data/README.md}。
 
 代码仓库：\url{\projecturl}
 \label{sec:repro-link}
