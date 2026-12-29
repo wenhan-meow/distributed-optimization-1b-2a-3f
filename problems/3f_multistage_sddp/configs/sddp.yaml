@@ -1,0 +1,33 @@
+instance:
+  stages: 6
+  demands: [10.0, 30.0, 50.0]
+  probabilities: [0.3, 0.4, 0.3]
+  order_capacity: 40.0
+  order_cost: 6.0
+  holding_cost: 1.0
+  shortage_cost: 20.0
+  initial_inventory: 0.0
+
+reference:
+  path: results/3f_multistage_sddp/exact.json
+
+algorithm:
+  forward_paths: 80
+  cut_states: 12
+  max_iterations: 20
+  ub_every: 5
+  target_gap: 0.03
+  execution: process
+  seeds: [2026, 2027, 2028]
+
+runs:
+  - name: sddp_p1
+    workers: 1
+  - name: sddp_p2
+    workers: 2
+  - name: sddp_p4
+    workers: 4
+
+outputs:
+  summary: results/3f_multistage_sddp/summary.csv
+  traces: results/3f_multistage_sddp/traces.csv

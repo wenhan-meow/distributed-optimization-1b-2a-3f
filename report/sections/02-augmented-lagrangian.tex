@@ -173,6 +173,24 @@ Consensus 的工作进程只保存自己的行块和一个预分解的局部系�
 
 \paragraph{什么时候用哪种分裂。} 判断标准不是“哪种算法更高级”，而是数据形状与通信方式：按行分片时，每轮交换的是模型维 \(p\)；按列分片时，每轮交换的是预测维 \(n\)。在 \(n\gg p\) 的回归数据上，Consensus 的消息更短；在 \(p\gg n\) 的高维问题上，Sharing 可能更合适。第 \ref{sec:experiments-admm} 节的 Communities and Crime 实例正好是前者，因此 Consensus 在通信量和时间上占优。
 
+\begin{table}[htbp]
+\centering
+\caption{2a 代表性变体的拆分与协调方式}
+\label{tab:admm-variants}
+\small
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+变体 & 拆分/协调对象 & 通信 & 主要代价 \\
+\midrule
+Consensus ADMM & 行分片；全局一致性变量 \(z\) & 每轮 \(p\) 维模型 \(x_p\) & 每轮都要全局平均；局部二次子问题 \\
+Sharing ADMM & 列分片；全局预测 \(\sum_i A_ix_i\) & 每轮 \(n\) 维预测 & 每轮归约 \(n\) 维；局部 Lasso 内部多次扫 \\
+图形式 ADMM & 节点副本；边约束 & 只在边上交换副本 & 收敛依赖图连通性和条件数 \\
+Douglas--Rachford & 两块凸问题；两个近端算子 & 两块之间交换 & 需要容易计算的近端算子；与 ADMM 参数化不同 \\
+异步 ADMM & 共享 \(z,u\) 与局部块 & 按到达更新 & 过期 \(z,u\)、写冲突；需要锁和延迟控制 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{与实验的对应关系}
 \label{sec:admm-experiments}
 
