@@ -3,7 +3,7 @@
 - `reference.json`：Communities and Crime 上、\(\lambda=0.05\|A^\top b\|_\infty\) 的坐标下降参考解，含数据哈希、目标值、支持集大小、KKT 残差和参考系数。
 - `summary.csv`：每个方法 × 进程数 × 分区种子一行。
 - `traces.csv`：每 5 次 ADMM 迭代的完整检查点，用于重画质量和对偶/原始残差曲线。
-- `../../report/figures/2a_*.pdf`：由上述 CSV 生成的矢量图。
+- `../../problems/2a_augmented_lagrangian/scripts/make_figures.py`：从上述 CSV 重新生成图。
 
 列名：
 

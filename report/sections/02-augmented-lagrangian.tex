@@ -9,7 +9,7 @@
   \min_x\quad \frac12\|Ax-b\|_2^2+\lambda\|x\|_1 .
   \label{eq:lasso}
 \end{equation}
-{\small 实验数据：UCI 的 Communities and Crime（1,994 行、122 个预测变量），正则化系数 \(\lambda\approx0.036921\)；预处理和参考最优值见附录。}
+{\small 实验数据：UCI 的 Communities and Crime（1,994 行、122 个预测变量），正则化系数 \(\lambda\approx0.036921\)；预处理和参考最优值见第 4.3 节。}
 
 目标里的数据项是二次函数，\(\ell_1\) 范数在零点不可导；这是交替方向乘子法（ADMM）的典型结构\cite{boyd2011distributed}：把二次项和 \(\ell_1\) 项放进不同的块，用一个辅助变量和拉格朗日乘子把两块连起来。按样本分片时，第 \(p\) 块的目标是
 \[

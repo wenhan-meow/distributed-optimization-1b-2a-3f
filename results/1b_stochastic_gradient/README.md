@@ -3,7 +3,7 @@
 - `reference.json`：`a9a` 前 32,560 行、\(\lambda=10^{-3}\) 下的 L-BFGS-B 参考解，含数据哈希、目标值、梯度范数和参考权重。
 - `summary.csv`：每个配置 × 训练种子一行。所有主要指标都在这里；`time_to_target` 是算法优化时间（本地计算 + 通信），`wall_time_to_target` 还包含周期性全数据质量检查，`setup_seconds` 是进程启动和数据分片传递时间。
 - `traces.csv`：每个质量检查点的完整轨迹，用于重画“质量—时间”和“质量—计算量”图。
-- `../../report/figures/1b_*.pdf`：由上述 CSV 生成的矢量图。
+- `../../problems/1b_stochastic_gradient/scripts/make_figures.py`：从上述 CSV 重新生成图。
 
 列名：
 

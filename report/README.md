@@ -1,6 +1,6 @@
 # 算法说明
 
-最终 PDF 为 `main.pdf`，由 `main.tex` 编译得到。报告正文按章节拆到 `sections/`，图只放脚本生成的 PDF 矢量图到 `figures/`，参考文献在 `references.bib`。1b、2a、3f 三节的算法说明已完成，数值实验放在附录 A。
+最终 PDF 为 `main.pdf`，由 `main.tex` 编译得到。报告正文按章节拆到 `sections/`，图只放脚本生成的 PDF 矢量图到 `figures/`，参考文献在 `references.bib`。1b、2a、3f 三节的算法说明已完成，数值实验放在第 4 节。
 
 ## 编译
 

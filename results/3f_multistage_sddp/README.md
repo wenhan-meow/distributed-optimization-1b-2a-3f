@@ -3,7 +3,7 @@
 - `exact.json`：6 阶段、3 个需求结果、729 条路径的完整场景树确定性等价 LP 的精确最优值，并把实例参数一起保存。
 - `summary.csv`：3 个进程数 × 3 个种子，每行一次运行。
 - `traces.csv`：每个 SDDP 迭代的下界、割数量、阶段 LP 数量和计算时间；上界只在每 5 轮和最后一轮出现。
-- `../../report/figures/3f_*.pdf`：由这些 CSV 生成的矢量图。
+- `../../problems/3f_multistage_sddp/scripts/make_figures.py`：从这些 CSV 重新生成图。
 
 列名：
 
