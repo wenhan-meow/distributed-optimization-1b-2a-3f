@@ -30,11 +30,10 @@
 ├── README.md
 ├── requirements.txt
 ├── report/
-│   ├── main.tex                # 最终 PDF 的 LaTeX 入口
+│   ├── main.tex                # 单文件报告源码：正文、图、参考文献均内嵌
 │   ├── main.pdf                # 最终报告
-│   ├── sections/               # 分章节正文
-│   ├── figures/                # 报告中的矢量图
-│   └── references.bib          # 参考文献
+│   ├── README.md               # 报告编译说明
+│   └── build.ps1               # 一键编译脚本
 ├── problems/
 │   ├── 1b_stochastic_gradient/
 │   ├── 2a_augmented_lagrangian/
