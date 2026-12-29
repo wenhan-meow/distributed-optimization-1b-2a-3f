@@ -4,7 +4,7 @@
 \subsection{Lasso 问题与两种分裂}
 \label{sec:admm-problem}
 
-考虑 Lasso 回归\cite{tibshirani1996regression}
+考虑 Lasso 回归
 \begin{equation}
   \min_x\quad \frac12\|Ax-b\|_2^2+\lambda\|x\|_1 .
   \label{eq:lasso}
@@ -59,7 +59,7 @@
   u_p^{k+1}=u_p^k+x_p^{k+1}-z^{k+1}.
   \label{eq:consensus-zu}
 \end{equation}
-其中 \(\operatorname{soft}_\tau(v)=\operatorname{sign}(v)\max\{|v|-\tau,0\}\)，逐元素作用；这就是 \(\ell_1\) 范数的软阈值\cite{parikh2014proximal}。矩阵 \(A_p^\top A_p+\rho I\) 在每轮不变，可以预先分解并缓存；所以本地 \(x_p\) 更新只需要一次方程组回代。协调者保持 \(z,u_p\)，每轮只向工作进程发送 \(z^k-u_p^k\)，收回 \(x_p^{k+1}\)；每轮的有效通信是 \(2Pp\) 个浮点数。
+其中 \(\operatorname{soft}_\tau(v)=\operatorname{sign}(v)\max\{|v|-\tau,0\}\)，逐元素作用；这就是 \(\ell_1\) 范数的软阈值。矩阵 \(A_p^\top A_p+\rho I\) 在每轮不变，可以预先分解并缓存；所以本地 \(x_p\) 更新只需要一次方程组回代。协调者保持 \(z,u_p\)，每轮只向工作进程发送 \(z^k-u_p^k\)，收回 \(x_p^{k+1}\)；每轮的有效通信是 \(2Pp\) 个浮点数。
 
 \subsection{Sharing ADMM}
 \label{sec:admm-sharing}
@@ -159,7 +159,7 @@ Lasso 是凸问题，目标在 \(x=0\) 不可导。它的最优性条件是
 \subsection{其他变体与适用范围}
 \label{sec:admm-variants}
 
-图形式 ADMM 把一致性约束放在图的边上，节点保存局部副本，通信沿边进行；它和 Consensus 使用相同的增广拉格朗日结构，接近最优的速度受图的结构影响。Douglas--Rachford 分裂（DR）对两块凸问题分别对两个子问题做更新，和 ADMM 有相同的最优解，但不需要显式罚参数\cite{eckstein1992douglas}。固定 \(\rho\) 的 ADMM 对 \(\rho\) 敏感；子问题可能不好解，\(\rho\) 较小时并行更新可能不稳定。本实验使用统一 \(\rho=5\)，因为更小的 \(\rho\) 会使 Sharing 更新不稳定。异步 ADMM 使用可能过期的 \(z,u\)，需要处理写冲突和延迟。行分片每轮交换 \(p\) 维模型，列分片交换 \(n\) 维预测；\(n\gg p\) 时 Consensus 的消息更短，\(p\gg n\) 时 Sharing 的局部块更小。
+图形式 ADMM 把一致性约束放在图的边上，节点保存局部副本，通信沿边进行；它和 Consensus 使用相同的增广拉格朗日结构，接近最优的速度受图的结构影响。Douglas--Rachford 分裂（DR）对两块凸问题分别对两个子问题做更新，和 ADMM 有相同的最优解，但不需要显式罚参数。固定 \(\rho\) 的 ADMM 对 \(\rho\) 敏感；子问题可能不好解，\(\rho\) 较小时并行更新可能不稳定。本实验使用统一 \(\rho=5\)，因为更小的 \(\rho\) 会使 Sharing 更新不稳定。异步 ADMM 使用可能过期的 \(z,u\)，需要处理写冲突和延迟。行分片每轮交换 \(p\) 维模型，列分片交换 \(n\) 维预测；\(n\gg p\) 时 Consensus 的消息更短，\(p\gg n\) 时 Sharing 的局部块更小。
 
 \begin{table}[htbp]
 \centering
