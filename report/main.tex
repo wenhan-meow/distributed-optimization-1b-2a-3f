@@ -25,17 +25,13 @@
 
 \newcommand{\projecturl}{https://github.com/wenhan-meow/distributed-optimization-1b-2a-3f}
 
-\title{\textbf{分布式优化算法说明与实验报告}\\[6pt]
+\title{\textbf{分布式优化算法说明}\\[6pt]
 \large 1b 随机梯度方法 \quad 2a 增广拉格朗日与算子分裂 \quad 3f 多阶段随机优化}
 \author{王文含 \quad 21241603}
 \date{2026 年}
 
 \begin{document}
 \maketitle
-
-\begin{abstract}
-本报告说明三个算法类别的优化问题、更新公式、分布式伪代码和协调方式，并用同一口径的实验比较代表性变体。报告重点解释每次拆分成立的依据，以及拆分以后需要交换哪些信息。代码、配置、结果和图的生成脚本均公开在仓库中。
-\end{abstract}
 
 \noindent\textbf{代码仓库：}\par
 \noindent{\small\url{\projecturl}}
@@ -44,13 +40,16 @@
 \tableofcontents
 \clearpage
 
-\input{sections/00-introduction}
+\setcounter{section}{0}
 \input{sections/01-stochastic-gradient}
 \input{sections/02-augmented-lagrangian}
 \input{sections/03-multistage-sddp}
-\input{sections/04-experiments}
 \input{sections/05-conclusion}
 \input{sections/06-reproducibility}
+
+\appendix
+\small
+\input{sections/04-experiments}
 
 \bibliographystyle{plain}
 \bibliography{references}
