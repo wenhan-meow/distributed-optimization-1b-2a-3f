@@ -1,0 +1,26 @@
+\section{随机梯度方法（1b）}
+\label{sec:sgd}
+
+% TODO: 优化问题、f_i 的组成、正则项、数据分片。
+\subsection{优化问题与数据放置}
+\label{sec:sgd-problem}
+
+% TODO: 同步小批量 SGD 与 Local SGD 的更新公式；H=1 的等价性。
+\subsection{同步小批量 SGD 与 Local SGD}
+\label{sec:sgd-update}
+
+% TODO: 完整伪代码，标明保存、本地计算、通信、同步。
+\subsection{分布式伪代码与节点分工}
+\label{sec:sgd-algorithm}
+
+% TODO: 为什么目标可以按样本拆分；为什么平均必须同步；为什么本地多步能省通信但会漂移。
+\subsection{为什么可以拆分，为什么必须同步}
+\label{sec:sgd-why}
+
+% TODO: 异步 SGD、周期性模型平均；比较通信频率、收敛速度、过期梯度风险。
+\subsection{代表性变体与代价对比}
+\label{sec:sgd-variants}
+
+% TODO: 把 H、P 的结论对应到实验图表。
+\subsection{与实验的对应关系}
+\label{sec:sgd-experiments}

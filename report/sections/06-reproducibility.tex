@@ -1,0 +1,24 @@
+\section{代码与复现}
+\label{sec:repro}
+
+% TODO: 填入实际运行命令和最小复现实验。
+仓库按“一个题目一个目录”组织，三个目录并列如下：
+\begin{itemize}
+  \item \path{problems/1b_stochastic_gradient}
+  \item \path{problems/2a_augmented_lagrangian}
+  \item \path{problems/3f_multistage_sddp}
+\end{itemize}
+每个目录都包含算法实现、实验配置、入口脚本和数值测试。统一依赖见根目录的 \path{requirements.txt}，实验结果的 CSV 与生成图的脚本分别放在 \path{results/} 和 \path{report/figures/}。
+
+从仓库根目录安装依赖：
+
+\begin{verbatim}
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+\end{verbatim}
+
+各题目的具体运行命令见对应目录的 \texttt{README.md}。报告中的图可以从保存的 CSV 重新生成，不需要重新训练或重新求解；计时实验则提供固定种子和重复次数的配置。
+
+代码仓库：\url{\projecturl}
+\label{sec:repro-link}

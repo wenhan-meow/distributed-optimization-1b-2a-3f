@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Data and run artifacts
+data/raw/
+data/processed/
+results/runs/
+results/**/raw/
+*.npz
+*.npy
+*.pkl
+*.h5
+
+# LaTeX build artifacts (the final PDF itself is tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.xdv
+
+# Local course materials and early drafts
+要求/
+requirement-*.txt
+archive/
+.local/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

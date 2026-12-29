@@ -1,0 +1,42 @@
+\section{统一实验设计}
+\label{sec:experiments}
+
+三个算法的目标函数不同，但必须使用同一套评价口径。对每个问题，先在同一个数据划分上用高精度集中式方法求出参考最优值 \(F^\star\)，被测方法的质量统一写成相对差距或绝对差距；达到阈值后的第一个检查点记为达标点。表 \ref{tab:metrics} 给出了本报告使用的指标定义。
+
+\begin{table}[htbp]
+\centering
+\caption{性能指标的统一口径}
+\label{tab:metrics}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+指标 & 定义 \\
+\midrule
+达标时间 & 首次检查到解满足质量、可行性容差时的墙钟时间 \\
+达标计算量 & 达标前的样本梯度计算次数、局部子问题求解次数或矩阵向量乘法次数 \\
+达标通信量 & 达标前的同步轮数；可计算时同时报告算法级通信字节数 \\
+扩展性 & 固定问题规模，比较 \(P=1,2,4\) 的达标时间，报告 \(T_1/T_P\) \\
+诊断量 & 1b 的本地模型漂移；2a 的原始/对偶残差；3f 的割数量与上下界差距 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% TODO: 说明数据划分、随机种子、重复次数、误差条、未达标运行的处理。
+\subsection{实验协议与计时}
+\label{sec:experiments-protocol}
+
+% TODO: 1b 的具体数据、F*、H 与 P 的扫描；标签划分对比。
+\subsection{1b：通信频率与本地步数}
+\label{sec:experiments-sgd}
+
+% TODO: 2a 的同一个 Lasso 问题、行/列分片、容差与通信比较。
+\subsection{2a：行分片与列分片}
+\label{sec:experiments-admm}
+
+% TODO: 3f 的精确对照实例、较大实例、上下界与割数量。
+\subsection{3f：割数量、上下界与并行开销}
+\label{sec:experiments-sddp}
+
+% TODO: 三组结果放在同一质量/预算口径下比较。
+\subsection{结果汇总}
+\label{sec:experiments-summary}
