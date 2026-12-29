@@ -1,30 +1,179 @@
 \section{增广拉格朗日与算子分裂（2a）}
 \label{sec:admm}
 
-% TODO: Lasso 问题；数据按行分片与按列分片的两种看法；最优性条件。
 \subsection{Lasso 问题与两种分裂}
 \label{sec:admm-problem}
 
-% TODO: Consensus ADMM 的增广拉格朗日、x/z/u 更新；原始与对偶残差。
+考虑 Lasso 回归\cite{tibshirani1996regression}
+\begin{equation}
+  \min_x\quad \frac12\|Ax-b\|_2^2+\lambda\|x\|_1 .
+  \label{eq:lasso}
+\end{equation}
+数据来自 UCI 的 Communities and Crime 基准：1,994 个样本、122 个数值预测变量、1 个回归目标。前 5 列是标识符；122 个预测变量缺失的格点用列中位数填补。为了让各列的尺度可比且 \(A^\top A\) 不因单位不同而病态，特征列先中心化再除以各自的 L2 范数；目标也中心化并除以 L2 范数。于是 \(A^\top A\) 的对角线为 1，问题式 \eqref{eq:lasso} 不需要截距。正则化系数取
+\[
+  \lambda=0.05\,\|A^\top b\|_\infty \approx 0.036921,
+\]
+完整问题的集中式最优值为 \(F^\star=0.212595960265011\)，支持集有 19 个非零系数。
+
+目标里的数据项是光滑二次函数，\(\ell_1\) 范数在零点不可微；这是 ADMM 的典型结构\cite{boyd2011distributed}：把光滑项和非光滑项放进不同的块，用一个辅助变量和一两个对偶变量把两块连起来。按样本分片时，第 \(p\) 块的目标是
+\[
+  f_p(x)=\frac12\|A_p x-b_p\|_2^2 ,
+  \qquad \sum_p f_p(x)=\frac12\|Ax-b\|_2^2 .
+\]
+按特征分片时，令 \(x=(x_1,\ldots,x_P)\)、\(A=[A_1,\ldots,A_P]\)，则
+\[
+  \frac12\|Ax-b\|_2^2=\frac12\left\|\sum_i A_i x_i-b\right\|_2^2.
+\]
+两种分片方式都保留 \(Ax\) 的整体性，但把不同的变量放到不同进程：
+\begin{itemize}
+  \item \textbf{行分片（Consensus）}：每个进程持有若干行 \(A_p,b_p\)；局部变量是模型 \(x_p\)，一致性约束 \(x_p=z\) 把各进程的模型拉回同一个 \(z\)。
+  \item \textbf{列分片（Sharing）}：每个进程持有若干列 \(A_i\) 和完整 \(b\)；局部变量是特征块 \(x_i\)，约束 \(\sum_iA_i x_i=z\) 把各块的预测之和拉回 \(z\)。
+\end{itemize}
+在 2a 中，“共享”的不是原始数据，而是一致变量或预测残差；这决定了两种划分的通信维度。
+
 \subsection{Consensus ADMM}
 \label{sec:admm-consensus}
 
-% TODO: Sharing ADMM 的 g(sum A_i x_i) 形式、a_i 局部子问题、z 更新、通信量。
+引入 \(x_p=z\)，写成带等式约束的问题
+\begin{equation}
+  \min_{\{x_p\},z}\;
+  \sum_{p=1}^P\frac12\|A_p x_p-b_p\|_2^2+\lambda\|z\|_1
+  \quad\text{s.t.}\quad x_p=z,\ p=1,\ldots,P .
+  \label{eq:consensus-problem}
+\end{equation}
+增广拉格朗日函数（对偶变量按 \(\rho\) 缩放）
+\[
+  \mathcal L_\rho
+  =\sum_{p=1}^P\left[\frac12\|A_p x_p-b_p\|_2^2
+  +\frac{\rho}{2}\|x_p-z+u_p\|_2^2\right]
+  +\lambda\|z\|_1 .
+\]
+固定其他块，对 \(x_p\) 求最小得到闭式线性系统
+\begin{equation}
+  x_p^{k+1}
+  =\left(A_p^\top A_p+\rho I\right)^{-1}
+  \left(A_p^\top b_p+\rho(z^k-u_p^k)\right),
+  \label{eq:consensus-x}
+\end{equation}
+对 \(z\) 求最小是 \(\ell_1\) 的近端算子
+\begin{equation}
+  z^{k+1}=\operatorname{soft}_{\lambda/(\rho P)}
+  \left(\frac1P\sum_{p=1}^P(x_p^{k+1}+u_p^k)\right),
+  \qquad
+  u_p^{k+1}=u_p^k+x_p^{k+1}-z^{k+1}.
+  \label{eq:consensus-zu}
+\end{equation}
+其中 \(\operatorname{soft}_\tau(v)=\operatorname{sign}(v)\max\{|v|-\tau,0\}\)，逐元素作用；它也是 \(\ell_1\) 范数的近端算子\cite{parikh2014proximal}。矩阵 \(A_p^\top A_p+\rho I\) 在每轮不变，可以预先分解并缓存；所以本地 \(x_p\) 更新只需要一次 Cholesky 回代。协调者保持 \(z,u_p\)，每轮只向工作进程发送 \(z^k-u_p^k\)，收回 \(x_p^{k+1}\)；每轮的有效通信是 \(2Pp\) 个浮点数。
+
 \subsection{Sharing ADMM}
 \label{sec:admm-sharing}
 
-% TODO: 两个算法的分布式伪代码与节点分工。
+把 \(\ell_1\) 项放到局部变量上，把数据项放到全局预测上：
+\begin{equation}
+  f_i(x_i)=\lambda\|x_i\|_1,\qquad
+  g(z)=\frac12\|z-b\|_2^2,\qquad
+  \sum_i A_i x_i-z=0 .
+  \label{eq:sharing-problem}
+\end{equation}
+等价地，\(\min_{\{x_i\},z}\sum_i f_i(x_i)+g(\sum_iA_i x_i)\)。增广拉格朗日函数为
+\[
+  \sum_i\lambda\|x_i\|_1+\frac12\|z-b\|_2^2
+  +\frac{\rho}{2}\left\|\sum_iA_i x_i-z+u\right\|_2^2 .
+\]
+固定其他块，局部 \(x_i\) 更新是一个小规模 Lasso：
+\begin{equation}
+  x_i^{k+1}
+  =\arg\min_{x_i}\ \lambda\|x_i\|_1
+  +\frac{\rho}{2}\left\|A_i x_i-c_i^k\right\|_2^2,
+  \qquad
+  c_i^k=z^k-u^k-\sum_{j\ne i}A_j x_j^k .
+  \label{eq:sharing-x}
+\end{equation}
+全局 \(z\) 更新有闭式
+\begin{equation}
+  z^{k+1}=\frac{b+\rho\left(\sum_iA_i x_i^{k+1}+u^k\right)}{1+\rho},
+  \qquad
+  u^{k+1}=u^k+\sum_iA_i x_i^{k+1}-z^{k+1}.
+  \label{eq:sharing-zu}
+\end{equation}
+令 \(s^k=\sum_iA_i x_i^k\)、\(s_i^k=A_i x_i^k\)。协调者广播 \(q^k=z^k-u^k-s^k\)，工作进程计算 \(c_i^k=q^k+s_i^k\)，求解式 \eqref{eq:sharing-x}，再返回 \(s_i^{k+1}\) 和 \(\|x_i^{k+1}\|_1\)（后者只用于离线目标计算）。局部 Lasso 用带热启动的循环坐标下降求解；每轮交换的有效负载是 \(n\) 维的 \(q\) 和 \(s_i\)，再加一个标量，即每个进程 \(2n+1\) 个浮点数。注意通信维数 \(n=1994\) 远大于 Consensus 的 \(p=122\)，这正是 Sharing 在本数据上通信更贵的原因。
+
+这里使用的是 \textbf{Jacobi 型并行共享更新}：式 \eqref{eq:sharing-x} 中其他块的 \(A_jx_j\) 取上一轮值。这样所有局部子问题可以并行，但它是近似块坐标下降，而不是严格的顺序块最小化；实验中采用了足够大的公共罚参数 \(\rho=5\)，以避免并行更新失稳。报告在实验一节给出这一选择及其代价。
+
 \subsection{分布式伪代码与节点分工}
 \label{sec:admm-algorithm}
 
-% TODO: 为什么增广项使子问题可解；为什么对偶变量能消除偏差；为什么罚参数影响收敛。
+\begin{algorithm}[htbp]
+\caption{Consensus ADMM（行分片，主从实现）}
+\label{alg:consensus-admm}
+\small
+\begin{algorithmic}[1]
+\Require 行分片 \(A_p,b_p\)，罚参数 \(\rho\)，\(\lambda\)，最大轮数 \(R\)，容差
+\Ensure 共享模型 \(z\)
+\State 工作进程 \(p\) \textbf{保存} \(A_p,b_p\)，并缓存 \(A_p^\top A_p+\rho I\) 的分解；协调者保存 \(z,u_p\)
+\State 协调者初始化 \(z^0=0,\ u_p^0=0\)
+\For{\(k=0,\ldots,R-1\)}
+  \State 协调者向每个工作进程发送 \(z^k-u_p^k\)
+  \For{每个工作进程 \(p\) \textbf{并行}}
+    \State 计算 \(x_p^{k+1}\)（式 \ref{eq:consensus-x}）
+    \State \textbf{发送} \(x_p^{k+1}\) 给协调者
+  \EndFor
+  \State 协调者\textbf{等待}所有 \(P\) 个 \(x_p^{k+1}\)
+  \State 计算 \(z^{k+1}\) 并更新 \(u_p^{k+1}\)（式 \ref{eq:consensus-zu}）
+  \State 协调者定期检查目标差距和 \(\max_p\|x_p^{k+1}-z^{k+1}\|\); 达标则停止
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Sharing ADMM（列分片，主从实现）}
+\label{alg:sharing-admm}
+\small
+\begin{algorithmic}[1]
+\Require 列分片 \(A_i\)，完整 \(b\)，罚参数 \(\rho\)，\(\lambda\)，最大轮数 \(R\)，容差
+\Ensure 局部变量 \(\{x_i\}\)
+\State 工作进程 \(i\) \textbf{保存} \(A_i\) 和 Gram 矩阵 \(G_i=A_i^\top A_i\)，维护本地 \(x_i=0,s_i=0\)
+\State 协调者保存 \(b,z=0,u=0,s=0\)
+\For{\(k=0,\ldots,R-1\)}
+  \State 协调者计算 \(q^k=z^k-u^k-s^k\)，向所有工作进程广播
+  \For{每个工作进程 \(i\) \textbf{并行}}
+    \State 计算 \(c_i^k=q^k+s_i^k\)，求解式 \eqref{eq:sharing-x} 得 \(x_i^{k+1}\)
+    \State \(s_i^{k+1}\gets A_i x_i^{k+1}\)，\textbf{发送} \(s_i^{k+1}\) 和 \(\|x_i^{k+1}\|_1\)
+  \EndFor
+  \State 协调者\textbf{等待}所有 \(s_i^{k+1}\)，令 \(s^{k+1}=\sum_i s_i^{k+1}\)
+  \State 更新 \(z^{k+1},u^{k+1}\)（式 \ref{eq:sharing-zu}），组成下一次的 \(q\)
+  \State 协调者检查目标差距和 \(\|s^{k+1}-z^{k+1}\|\); 达标则停止
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Consensus 的工作进程只保存自己的行块和一个预分解的局部系统，不保存 \(z,u_p\)；协调者保存全局模型和每个进程的缩放对偶变量。Sharing 的工作进程保存自己的列块、Gram 矩阵和上一轮的预测片段 \(s_i\)；协调者保存完整目标、预测和、对偶变量。两种算法的每一轮都是一个全局同步点：只有收到全部 \(P\) 个局部结果之后，协调者才能更新共享变量并进入下一轮。
+
 \subsection{为什么罚项与对偶更新能协调}
 \label{sec:admm-why}
 
-% TODO: 图形式 ADMM、Douglas-Rachford；同步与异步；与其他分裂的关系。
+\begin{itemize}
+  \item \textbf{为什么先把问题拆成带约束的两块。} 数据二次项容易对 \(x\) 求闭式解，\(\ell_1\) 项的近端算子是逐元素软阈值；如果直接同时优化 \(x,z\)，两块会耦合。把一致性约束显式写出来后，交替最小化每一块都保留了原问题的最优解，并且每一步都有可利用的结构。
+  \item \textbf{为什么是增广拉格朗日而不是只加二次罚。} 只加 \(\rho\|x-z\|^2\) 会在有限的 \(\rho\) 下留下约束偏差，为了达到高精度必须让 \(\rho\to\infty\)，使局部子问题变病态；对偶变量 \(u\) 记录约束违反的累积信息，使 \(\rho\) 固定时约束仍能被推到零。二次增广项同时给 Consensus 的 \(x\) 子问题增加强凸性，给 Sharing 的 \(x_i\) 子问题增加光滑性。
+  \item \textbf{为什么 Consensus 能按行拆分。} 式 \eqref{eq:consensus-problem} 的数据项是 \(\sum_p\frac12\|A_px_p-b_p\|^2\)，每一项只依赖自己行块；每个进程的 \(A_p^\top A_p\) 和 \(A_p^\top b_p\) 可以独立算。需要协调的只是 \(x_p=z\)：所有 \(x_p\) 到齐后才能做平均和软阈值。
+  \item \textbf{为什么 Sharing 的局部子问题仍然独立。} \(z,u,s\) 是全局量；给定 \(q=z-u-s\) 和上一轮的 \(s_i\)，每个 \(x_i\) 只在 \(\lambda\|x_i\|_1+\frac\rho2\|A_ix_i-c_i\|^2\) 上做局部优化，列块之间没有直接的数据依赖。协调成本来自每一步都要把 \(A_ix_i\) 求和成 \(s\)，因此消息长度是 \(n\)。
+  \item \textbf{为什么还要保留对偶变量。} \(u\) 是两个分块之间的“纠偏器”：Consensus 的 \(u_p\) 记住 \(x_p-z\) 的历史，Sharing 的 \(u\) 记住 \(\sum_iA_ix_i-z\) 的历史。如果删掉 \(u\)，两个局部模型会被罚项始终拉向一个固定的偏置，无法在有限 \(\rho\) 下到达真正的最优性。
+  \item \textbf{为什么选 \(\ell_1\) 的软阈值。} \(z\) 子问题没有二次数据项，只有 \(\ell_1\) 正则和二次耦合项；它的近端映射就是软阈值。阈值 \(\lambda/(\rho P)\) 体现了“平均多少个局部变量”和“罚多重”之间的平衡；对 Sharing，局部阈值是 \(\lambda/\rho\)，因为它出现在局部 Lasso 子问题里。
+  \item \textbf{为什么这两种分裂对大规模问题有意义。} 每个进程只保存行块或列块，不必把完整 \(A\) 复制到每个进程；每轮协调只需要 \(p\) 维或 \(n\) 维向量。Consensus 把极大的样本行分摊到进程，Sharing 把极大的特征列分摊到进程，局部解又都能在当前块内完成。代价同样明确：若 \(n\) 和 \(p\) 都极大，向量通信本身会成为瓶颈；这正是实验里需要同时报告轮数和字节数的原因。
+\end{itemize}
+
 \subsection{其他变体与适用范围}
 \label{sec:admm-variants}
 
-% TODO: 与实验图表对应。
+\paragraph{图形式 ADMM。} Consensus 假设一个中心协调者。更一般地，可以让每个节点保存一个局部副本 \(x_i\)，在图的每条边上要求相邻副本相等；边的对偶变量只在该边上交换。这样通信只沿边发生，不使用全局平均，适合网络拓扑稀疏或没有可靠中心的场景。代价是收敛速度取决于图的条件数/连通性，而且每个节点保存的变量可能与全局节点数同阶。
+
+\paragraph{Douglas--Rachford 分裂。} 对两块凸问题 \(\min f(x)+g(z)\)，ADMM 的迭代可以看作其对偶问题上的 Douglas--Rachford 分裂\cite{eckstein1992douglas}。DR 每一步用 \(f\) 和 \(g\) 的近端算子，不需要显式的增广拉格朗日参数；当两个近端算子都容易计算且对偶维度较小时，它很自然。反过来，当局部子问题需要数据或约束投影时，ADMM 的增广拉格朗日形式更容易直接写出分布式子问题。两者在适定条件下共享不动点，但数值行为不同。
+
+\paragraph{罚参数与同步。} 固定 \(\rho\) 的 ADMM 对 \(\rho\) 敏感：太小则局部子问题弱凸、收敛慢或 Jacobi 更新失稳；太大则每步都像在解罚问题，约束残差下降慢。实际实现常用自适应 \(\rho\) 或过松弛（用 \(\alpha x^{k+1}+(1-\alpha)z\) 代替 \(x^{k+1}\)）。此外还有异步 ADMM：工作进程用可能已过期的 \(z,u\) 计算并写回，虽然可以隐藏同步等待，但需要处理过期信息和写冲突。本仓库实现的是同步版本；这些变体保留在报告中作机制比较。
+
+\paragraph{什么时候用哪种分裂。} 判断标准不是“哪种算法更高级”，而是数据形状与通信方式：按行分片时，每轮交换的是模型维 \(p\)；按列分片时，每轮交换的是预测维 \(n\)。在 \(n\gg p\) 的回归数据上，Consensus 的消息更短；在 \(p\gg n\) 的高维问题上，Sharing 可能更合适。第 \ref{sec:experiments-admm} 节的 Communities and Crime 实例正好是前者，因此 Consensus 在通信量和时间上占优。
+
 \subsection{与实验的对应关系}
 \label{sec:admm-experiments}
+
+实验用同一 Lasso 问题比较两种分裂在 \(P=1,2,4\) 下的达标时间、通信、局部求解和内层坐标下降扫数。第 \ref{sec:experiments-admm} 节给出数据预处理、超参数选择和误差范围；代码、参考解和每个种子的轨迹都在仓库的 \path{problems/2a_augmented_lagrangian/} 与 \path{results/2a_augmented_lagrangian/} 中。

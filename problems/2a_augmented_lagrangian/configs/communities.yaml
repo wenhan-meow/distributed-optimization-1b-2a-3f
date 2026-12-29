@@ -1,0 +1,47 @@
+data:
+  name: communities_and_crime
+  root: data/raw
+  download: true
+
+model:
+  lambda_fraction_of_max: 0.05
+
+penalty:
+  rho: 5.0
+
+reference:
+  path: results/2a_augmented_lagrangian/reference.json
+
+training:
+  target_gap: 0.001
+  target_residual: 0.0001
+  eval_every: 5
+  max_iterations: 5000
+  inner_tol: 1.0e-8
+  inner_max_sweeps: 300
+  execution: process
+  seeds: [2026, 2027, 2028]
+
+runs:
+  - name: consensus_p1
+    algorithm: consensus
+    workers: 1
+  - name: consensus_p2
+    algorithm: consensus
+    workers: 2
+  - name: consensus_p4
+    algorithm: consensus
+    workers: 4
+  - name: sharing_p1
+    algorithm: sharing
+    workers: 1
+  - name: sharing_p2
+    algorithm: sharing
+    workers: 2
+  - name: sharing_p4
+    algorithm: sharing
+    workers: 4
+
+outputs:
+  summary: results/2a_augmented_lagrangian/summary.csv
+  traces: results/2a_augmented_lagrangian/traces.csv
