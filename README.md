@@ -30,8 +30,9 @@
 ├── README.md
 ├── requirements.txt
 ├── report/
-│   ├── report.tex              # 单文件报告源码：正文、图、参考文献均内嵌
-│   └── report.pdf              # 最终报告
+│   ├── report.tex              # 单文件报告源码：正文、参考文献内嵌
+│   ├── report.pdf              # 最终报告
+│   └── figures/                # 6 张矢量图，由 report.tex 引用
 ├── problems/
 │   ├── 1b_stochastic_gradient/
 │   ├── 2a_augmented_lagrangian/
